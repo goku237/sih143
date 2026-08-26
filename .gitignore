@@ -1,0 +1,10 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+*.db
+*.sqlite3
+dist/
+build/
+.vite/
+*.log

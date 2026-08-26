@@ -1,0 +1,167 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body { height: 100%; }
+body {
+  @apply bg-navy-950 text-slate-200 font-sans antialiased;
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(56, 189, 248, 0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(45, 212, 191, 0.02) 0%, transparent 50%);
+}
+
+* { scrollbar-width: thin; scrollbar-color: #1e3050 transparent; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: #1e3050; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #2a4066; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Glass morphism utilities */
+@layer components {
+  .glass {
+    background: rgba(10, 18, 32, 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(30, 48, 80, 0.5);
+  }
+
+  .glass-strong {
+    background: rgba(10, 18, 32, 0.8);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(30, 48, 80, 0.6);
+  }
+
+  .glass-card {
+    background: linear-gradient(135deg, rgba(15, 26, 46, 0.8), rgba(10, 18, 32, 0.6));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(30, 48, 80, 0.4);
+    border-radius: 12px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .glass-card:hover {
+    border-color: rgba(56, 189, 248, 0.2);
+    box-shadow: 0 0 30px rgba(56, 189, 248, 0.05), 0 8px 32px rgba(0, 0, 0, 0.2);
+    transform: translateY(-1px);
+  }
+
+  .gradient-border {
+    position: relative;
+  }
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.3), rgba(45, 212, 191, 0.1), transparent);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .glow-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.3), rgba(45, 212, 191, 0.2), transparent);
+  }
+
+  .text-gradient {
+    background: linear-gradient(135deg, #38bdf8, #2dd4bf);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hover-lift {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  }
+
+  .shimmer-bg {
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.04), transparent);
+    background-size: 200% 100%;
+    animation: shimmer 3s linear infinite;
+  }
+}
+
+/* Leaflet overrides */
+.leaflet-container { background: #060b16 !important; font-family: inherit; }
+.leaflet-popup-content-wrapper { background: rgba(15, 26, 46, 0.95); color: #e2e8f0; border: 1px solid #1e3050; border-radius: 8px; backdrop-filter: blur(12px); }
+.leaflet-popup-tip { background: rgba(15, 26, 46, 0.95); }
+.leaflet-control-zoom a { background: rgba(15, 26, 46, 0.9) !important; color: #94a3b8 !important; border-color: #1e3050 !important; border-radius: 6px !important; }
+.leaflet-control-attribution { background: rgba(5,10,19,.8) !important; color: #475569 !important; border-radius: 4px; }
+
+/* Animations */
+@keyframes pulse-dot { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+.pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+.fade-up { animation: fade-up .5s cubic-bezier(0.4, 0, 0.2, 1) both; }
+
+@keyframes slide-in { from { opacity: 0; transform: translateX(-8px) } to { opacity: 1; transform: none } }
+.slide-in { animation: slide-in .4s cubic-bezier(0.4, 0, 0.2, 1) both; }
+
+@keyframes scale-up { from { opacity: 0; transform: scale(0.96) } to { opacity: 1; transform: scale(1) } }
+.scale-up { animation: scale-up .3s cubic-bezier(0.4, 0, 0.2, 1) both; }
+
+/* Stagger children */
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 50ms; }
+.stagger > *:nth-child(3) { animation-delay: 100ms; }
+.stagger > *:nth-child(4) { animation-delay: 150ms; }
+.stagger > *:nth-child(5) { animation-delay: 200ms; }
+.stagger > *:nth-child(6) { animation-delay: 250ms; }
+.stagger > *:nth-child(7) { animation-delay: 300ms; }
+.stagger > *:nth-child(8) { animation-delay: 350ms; }
+
+/* Spill ring animation — pulsing outer ring */
+@keyframes spill-pulse {
+  0%, 100% { opacity: 0.9; r: 6; }
+  50% { opacity: 0.4; r: 8; }
+}
+.spill-pulse {
+  animation: spill-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes spill-ring-breathe {
+  0%, 100% { opacity: 0.10; }
+  50% { opacity: 0.18; }
+}
+.spill-ring-outer {
+  animation: spill-ring-breathe 3s ease-in-out infinite;
+}
+
+/* Spill polygon edge — animated dash on zoom */
+@keyframes spill-polygon-dash {
+  to { stroke-dashoffset: -24; }
+}
+.spill-polygon-edge {
+  animation: spill-polygon-dash 2s linear infinite;
+}
+
+/* Vessel label tooltip override */
+.leaflet-tooltip {
+  background: rgba(15, 26, 46, 0.9) !important;
+  border: 1px solid rgba(56, 189, 248, 0.3) !important;
+  color: #94a3b8 !important;
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 10px !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+}
+.leaflet-tooltip-top::before,
+.leaflet-tooltip-bottom::before,
+.leaflet-tooltip-left::before,
+.leaflet-tooltip-right::before {
+  border-color: transparent !important;
+}
