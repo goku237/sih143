@@ -172,6 +172,13 @@ function VesselMarker({ f, zoom }: { f: MapFeature; zoom: number }) {
   )
 }
 
+const TILE_SERVICEMAP = [
+  { id: 'ocean', name: '🌊 Esri Ocean Base', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}', attr: 'Esri World Ocean' },
+  { id: 'osm', name: '🌐 OpenStreetMap', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '&copy; OpenStreetMap contributors' },
+  { id: 'satellite', name: '🛰️ Esri Satellite', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attr: 'Esri World Imagery' },
+  { id: 'dark', name: '🌌 Esri Dark Canvas', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', attr: 'Esri Dark Canvas' },
+]
+
 export default function MapView({
   features,
   tracks = [],
@@ -190,73 +197,89 @@ export default function MapView({
   showCorridor?: any | null
 }) {
   const [currentZoom, setCurrentZoom] = useState(zoom)
+  const [activeTileId, setActiveTileId] = useState('ocean')
+
+  const activeTile = useMemo(() => TILE_SERVICEMAP.find(t => t.id === activeTileId) || TILE_SERVICEMAP[0], [activeTileId])
   const incidents = useMemo(() => features.filter(f => f.properties?.kind === 'incident'), [features])
   const vessels = useMemo(() => features.filter(f => f.properties?.kind === 'vessel'), [features])
 
   return (
-    <MapContainer center={center} zoom={zoom} style={{ height, borderRadius: 4 }} preferCanvas>
-      <ZoomTracker onZoom={setCurrentZoom} />
-      <LayersControl position="topright">
-        <LayersControl.BaseLayer checked name="Dark maritime">
-          <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" attribution="&copy; OpenStreetMap &copy; CARTO" />
-        </LayersControl.BaseLayer>
-        <LayersControl.BaseLayer name="Satellite">
-          <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" attribution="Esri" />
-        </LayersControl.BaseLayer>
-        <LayersControl.BaseLayer name="OpenStreetMap">
-          <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="&copy; OSM" />
-        </LayersControl.BaseLayer>
-      </LayersControl>
+    <div className="relative w-full border border-slate-800/80 shadow-2xl overflow-hidden rounded-2xl" style={{ height }}>
+      {/* Sleek Glass Floating Layer Switcher Bar */}
+      <div className="absolute top-4 left-4 z-[1000] flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-700/60 bg-slate-900/80 p-1.5 backdrop-blur-xl shadow-2xl">
+        <span className="px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          MAP BASAL:
+        </span>
+        {TILE_SERVICEMAP.map(t => (
+          <button
+            key={t.id}
+            onClick={() => setActiveTileId(t.id)}
+            className={`rounded-xl px-3 py-1.5 font-mono text-[11px] font-semibold transition-all ${
+              activeTileId === t.id
+                ? 'bg-gradient-to-r from-sky-500 to-teal-400 text-slate-950 shadow-md shadow-sky-500/20 font-bold'
+                : 'bg-slate-800/60 text-slate-300 hover:bg-slate-700/80 hover:text-white'
+            }`}
+          >
+            {t.name}
+          </button>
+        ))}
+      </div>
 
-      {/* Spill overlays — concentric rings + polygon on zoom */}
-      {incidents.map(f => {
-        const p = f.properties
-        const geom = f.geometry
-        const poly = geom.type === 'Polygon' ? (geom.coordinates[0] as [number, number][]) : undefined
-        const centerCoords: [number, number] = geom.type === 'Polygon'
-          ? [geom.coordinates[0].reduce((s: number, c: number[]) => s + c[1], 0) / geom.coordinates[0].length,
-             geom.coordinates[0].reduce((s: number, c: number[]) => s + c[0], 0) / geom.coordinates[0].length]
-          : [geom.coordinates[1], geom.coordinates[0]]
+      <MapContainer center={center} zoom={zoom} style={{ height: '100%', width: '100%' }} preferCanvas>
+        <ZoomTracker onZoom={setCurrentZoom} />
+        <TileLayer url={activeTile.url} attribution={activeTile.attr} maxZoom={19} />
 
-        return (
-          <SpillOverlay
-            key={`spill-${p.incident_id}`}
-            lat={centerCoords[0]}
-            lon={centerCoords[1]}
-            areaKm2={p.area_km2 || 10}
-            severity={p.severity}
-            code={p.code}
-            title={p.title}
-            confidence={p.confidence || 0.8}
-            polygon={poly}
-            zoom={currentZoom}
-          />
-        )
-      })}
+        {/* Spill overlays — concentric rings + polygon on zoom */}
+        {incidents.map(f => {
+          const p = f.properties
+          const geom = f.geometry
+          const poly = geom.type === 'Polygon' ? (geom.coordinates[0] as [number, number][]) : undefined
+          const centerCoords: [number, number] = geom.type === 'Polygon'
+            ? [geom.coordinates[0].reduce((s: number, c: number[]) => s + c[1], 0) / geom.coordinates[0].length,
+               geom.coordinates[0].reduce((s: number, c: number[]) => s + c[0], 0) / geom.coordinates[0].length]
+            : [geom.coordinates[1], geom.coordinates[0]]
 
-      {/* Vessel positions */}
-      {vessels.map(f => (
-        <VesselMarker key={`v${f.properties.vessel_id}`} f={f} zoom={currentZoom} />
-      ))}
+          return (
+            <SpillOverlay
+              key={`spill-${p.incident_id}`}
+              lat={centerCoords[0]}
+              lon={centerCoords[1]}
+              areaKm2={p.area_km2 || 10}
+              severity={p.severity}
+              code={p.code}
+              title={p.title}
+              confidence={p.confidence || 0.8}
+              polygon={poly}
+              zoom={currentZoom}
+            />
+          )
+        })}
 
-      {/* Vessel trajectories */}
-      {tracks.map((t, i) => (
-        <Polyline key={`t${i}`}
-          positions={(t as any).coordinates.map(([lon, lat]: [number, number]) => [lat, lon])}
-          pathOptions={{ color: (t as any).color || '#22d3ee', weight: 2, opacity: 0.75 }} />
-      ))}
+        {/* Vessel positions */}
+        {vessels.map(f => (
+          <VesselMarker key={`v${f.properties.vessel_id}`} f={f} zoom={currentZoom} />
+        ))}
 
-      {/* Drift uncertainty corridor */}
-      {showCorridor && (
-        <Polygon positions={showCorridor}
-          pathOptions={{ color: '#a78bfa', dashArray: '4 4', fillOpacity: 0.08, weight: 1.5 }}>
-          <Popup>Predicted drift uncertainty corridor — operational estimate</Popup>
-        </Polygon>
-      )}
+        {/* Vessel trajectories */}
+        {tracks.map((t, i) => (
+          <Polyline key={`t${i}`}
+            positions={(t as any).coordinates.map(([lon, lat]: [number, number]) => [lat, lon])}
+            pathOptions={{ color: (t as any).color || '#00FF66', weight: 3, opacity: 0.9 }} />
+        ))}
 
-      {fitPoints && <FitBounds points={fitPoints} />}
-    </MapContainer>
+        {/* Drift uncertainty corridor */}
+        {showCorridor && (
+          <Polygon positions={showCorridor}
+            pathOptions={{ color: '#FF5388', dashArray: '6 4', fillOpacity: 0.15, weight: 2 }}>
+            <Popup>Predicted drift uncertainty corridor — operational estimate</Popup>
+          </Polygon>
+        )}
+
+        {fitPoints && <FitBounds points={fitPoints} />}
+      </MapContainer>
+    </div>
   )
 }
 
 import L from 'leaflet'
+

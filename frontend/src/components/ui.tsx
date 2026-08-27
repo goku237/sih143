@@ -2,19 +2,25 @@ import React, { useEffect, useRef } from 'react'
 import { motion } from 'motion/react'
 import { animate } from 'animejs'
 
-/* ─── Panel ─── */
+/* ─── Panel (Glass Command Container) ─── */
 export function Panel({ title, actions, className = '', children, animate = true }: {
   title?: React.ReactNode; actions?: React.ReactNode; className?: string; children?: React.ReactNode; animate?: boolean
 }) {
   const content = (
     <div className={`glass-card overflow-hidden ${className}`}>
       {(title || actions) && (
-        <div className="flex items-center justify-between border-b border-navy-600/30 px-4 py-2.5">
-          <h3 className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">{title}</h3>
+        <div className="flex items-center justify-between border-b border-slate-800/80 px-6 py-4 bg-slate-900/40">
+          <h3 className="font-mono text-xs font-semibold uppercase tracking-widest text-sky-400 flex items-center gap-2">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-sky-400" />
+            </span>
+            {title}
+          </h3>
           {actions}
         </div>
       )}
-      <div className="p-4">{children}</div>
+      <div className="p-6">{children}</div>
     </div>
   )
   if (!animate) return content
@@ -31,24 +37,24 @@ export function Panel({ title, actions, className = '', children, animate = true
 
 /* ─── Severity Badge ─── */
 const sevColor: Record<string, string> = {
-  CRITICAL: 'bg-red-500/15 text-red-400 border-red-500/30 shadow-[0_0_12px_rgba(239,68,68,0.1)]',
-  HIGH: 'bg-orange-500/15 text-orange-400 border-orange-500/30 shadow-[0_0_12px_rgba(249,115,22,0.1)]',
-  MEDIUM: 'bg-amber-400/10 text-amber-300 border-amber-400/25',
-  LOW: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25',
-  WARNING: 'bg-amber-400/10 text-amber-300 border-amber-400/25',
-  INFO: 'bg-sky-500/10 text-sky-300 border-sky-500/25',
+  CRITICAL: 'bg-rose-500/10 text-rose-400 border-rose-500/30 shadow-[0_0_12px_rgba(244,63,94,0.2)]',
+  HIGH: 'bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-[0_0_12px_rgba(245,158,11,0.2)]',
+  MEDIUM: 'bg-sky-500/10 text-sky-300 border-sky-500/30 shadow-[0_0_12px_rgba(56,189,248,0.2)]',
+  LOW: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.2)]',
+  WARNING: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
+  INFO: 'bg-sky-500/10 text-sky-300 border-sky-500/30',
 }
 
 export function SeverityBadge({ level }: { level: string }) {
   return (
     <motion.span
       whileHover={{ scale: 1.05 }}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide transition-all ${sevColor[level] || sevColor.MEDIUM}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider backdrop-blur-md transition-all ${sevColor[level] || sevColor.MEDIUM}`}
     >
       {level === 'CRITICAL' && (
         <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-red-400" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-rose-400" />
         </span>
       )}
       {level}
@@ -59,7 +65,6 @@ export function SeverityBadge({ level }: { level: string }) {
 /* ─── Confidence Bar ─── */
 export function ConfidenceBar({ label, value, hint }: { label: string; value: number; hint?: string }) {
   const pct = Math.round(value * 100)
-  const color = pct >= 70 ? 'from-teal to-teal-light' : pct >= 45 ? 'from-accent to-accent-light' : 'from-amber-400 to-amber-300'
   const barRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -74,12 +79,12 @@ export function ConfidenceBar({ label, value, hint }: { label: string; value: nu
 
   return (
     <div title={hint}>
-      <div className="mb-1.5 flex justify-between text-[11px]">
-        <span className="text-slate-400">{label}</span>
-        <span className="font-mono text-slate-300">{pct}%</span>
+      <div className="mb-2 flex justify-between font-mono text-xs">
+        <span className="text-slate-400 uppercase tracking-wide">{label}</span>
+        <span className="font-semibold text-sky-400">{pct}%</span>
       </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-navy-700/60">
-        <div ref={barRef} className={`h-full rounded-full bg-gradient-to-r ${color}`} style={{ width: '0%' }} />
+      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800/80 border border-slate-700/50">
+        <div ref={barRef} className="h-full rounded-full bg-gradient-to-r from-sky-400 to-teal-400 shadow-glow" style={{ width: '0%' }} />
       </div>
     </div>
   )
@@ -88,14 +93,14 @@ export function ConfidenceBar({ label, value, hint }: { label: string; value: nu
 /* ─── Band Badge ─── */
 export function BandBadge({ band }: { band: string }) {
   const map: Record<string, string> = {
-    HIGH: 'text-teal-300 border-teal-500/40 bg-teal-500/10 shadow-[0_0_12px_rgba(45,212,191,0.08)]',
-    MEDIUM: 'text-accent border-accent/40 bg-accent/10',
-    LOW: 'text-slate-400 border-slate-500/40 bg-slate-500/10',
+    HIGH: 'text-teal-300 border-teal-500/30 bg-teal-500/10 shadow-[0_0_12px_rgba(45,212,191,0.15)]',
+    MEDIUM: 'text-sky-300 border-sky-500/30 bg-sky-500/10 shadow-[0_0_12px_rgba(56,189,248,0.15)]',
+    LOW: 'text-slate-400 border-slate-600/30 bg-slate-800/40',
   }
   return (
     <motion.span
       whileHover={{ scale: 1.05 }}
-      className={`inline-flex items-center rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold uppercase ${map[band]}`}
+      className={`inline-flex items-center rounded-full border px-3 py-1 font-mono text-[10px] font-bold uppercase backdrop-blur-md ${map[band]}`}
     >
       {band}
     </motion.span>
@@ -105,15 +110,15 @@ export function BandBadge({ band }: { band: string }) {
 /* ─── Demo Badge ─── */
 export function DemoBadge({ label = 'DEMO DATA' }: { label?: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-violet-300">
-      <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-violet-300 shadow-[0_0_12px_rgba(139,92,246,0.15)]">
+      <span className="h-1.5 w-1.5 rounded-full bg-violet-400 animate-pulse" />
       {label}
     </span>
   )
 }
 
 /* ─── KPI Card ─── */
-export function Kpi({ label, value, unit, accent = 'text-accent' }: {
+export function Kpi({ label, value, unit, accent = 'text-sky-400' }: {
   label: string; value: number | string; unit?: string; accent?: string
 }) {
   const numRef = useRef<HTMLDivElement>(null)
@@ -135,13 +140,13 @@ export function Kpi({ label, value, unit, accent = 'text-accent' }: {
 
   return (
     <motion.div
-      whileHover={{ y: -2, boxShadow: '0 8px 25px rgba(0, 0, 0, 0.3)' }}
-      className="glass-card px-4 py-3"
+      whileHover={{ y: -3, scale: 1.01 }}
+      className="glass-card px-5 py-4 relative overflow-hidden"
     >
-      <div className="text-[10px] font-semibold uppercase tracking-widest text-slate-500">{label}</div>
-      <div className={`mt-1 font-mono text-2xl font-bold ${accent}`}>
+      <div className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">{label}</div>
+      <div className={`mt-2 font-mono text-3xl font-extrabold ${accent}`}>
         {typeof value === 'number' ? <span ref={numRef}>0</span> : value}
-        {unit && <span className="ml-1 text-xs font-normal text-slate-500">{unit}</span>}
+        {unit && <span className="ml-1.5 text-xs font-normal text-slate-400">{unit}</span>}
       </div>
     </motion.div>
   )
@@ -150,21 +155,21 @@ export function Kpi({ label, value, unit, accent = 'text-accent' }: {
 /* ─── Status Dot ─── */
 export function StatusDot({ status }: { status: string }) {
   const map: Record<string, { bg: string; glow?: string }> = {
-    DETECTED: { bg: 'bg-accent', glow: 'shadow-[0_0_8px_rgba(56,189,248,0.4)]' },
-    UNDER_REVIEW: { bg: 'bg-amber-400' },
-    CONFIRMED_FOR_INVESTIGATION: { bg: 'bg-red-400', glow: 'shadow-[0_0_8px_rgba(248,113,113,0.4)]' },
+    DETECTED: { bg: 'bg-rose-400', glow: 'shadow-[0_0_8px_rgba(244,63,94,0.4)]' },
+    UNDER_REVIEW: { bg: 'bg-amber-400', glow: 'shadow-[0_0_8px_rgba(245,158,11,0.4)]' },
+    CONFIRMED_FOR_INVESTIGATION: { bg: 'bg-teal-400', glow: 'shadow-[0_0_8px_rgba(45,212,191,0.4)]' },
     INCONCLUSIVE: { bg: 'bg-slate-400' },
     REJECTED: { bg: 'bg-slate-500' },
-    CLOSED: { bg: 'bg-teal' },
+    CLOSED: { bg: 'bg-sky-400' },
   }
-  const s = map[status] || { bg: 'bg-slate-500' }
+  const s = map[status] || { bg: 'bg-slate-400' }
   return (
-    <span className="inline-flex items-center gap-2 text-[11px]">
-      <span className={`relative flex h-2 w-2`}>
+    <span className="inline-flex items-center gap-2 text-xs">
+      <span className="relative flex h-2 w-2">
         {status === 'DETECTED' && <span className={`absolute inline-flex h-full w-full rounded-full ${s.bg} opacity-75 animate-ping`} />}
         <span className={`relative inline-flex h-2 w-2 rounded-full ${s.bg} ${s.glow || ''}`} />
       </span>
-      <span className="text-slate-300">{status.replaceAll('_', ' ').toLowerCase()}</span>
+      <span className="text-slate-300 font-medium">{status.replaceAll('_', ' ').toLowerCase()}</span>
     </span>
   )
 }
@@ -175,14 +180,14 @@ export function Loading({ message }: { message: string }) {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex items-center gap-3 p-6 text-sm text-slate-400"
+      className="flex items-center gap-3 p-6 text-sm text-sky-400"
       role="status"
     >
       <div className="relative h-5 w-5">
-        <div className="absolute inset-0 rounded-full border-2 border-accent/20" />
-        <div className="absolute inset-0 rounded-full border-2 border-accent border-t-transparent animate-spin" />
+        <div className="absolute inset-0 rounded-full border-2 border-sky-500/20" />
+        <div className="absolute inset-0 rounded-full border-2 border-sky-400 border-t-transparent animate-spin" />
       </div>
-      <span>{message}</span>
+      <span className="font-mono">{message}</span>
     </motion.div>
   )
 }
@@ -194,19 +199,19 @@ export function ErrorState({ error, retry }: { error: unknown; retry?: () => voi
     <motion.div
       initial={{ opacity: 0, scale: 0.98 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="m-3 rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-sm"
+      className="m-4 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-5 text-sm backdrop-blur-md"
     >
-      <div className="flex items-center gap-2 mb-1">
-        <div className="h-2 w-2 rounded-full bg-red-400" />
-        <p className="font-semibold text-red-300">Something went wrong</p>
+      <div className="flex items-center gap-2 mb-2">
+        <div className="h-2 w-2 rounded-full bg-rose-400 animate-pulse" />
+        <p className="font-semibold text-rose-300">Something went wrong</p>
       </div>
-      <p className="ml-4 text-red-300/70 text-xs">{msg}</p>
+      <p className="ml-4 text-rose-300/80 text-xs">{msg}</p>
       {retry && (
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           onClick={retry}
-          className="mt-3 ml-4 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-300 transition-colors hover:bg-red-500/20"
+          className="mt-4 ml-4 rounded-xl border border-rose-500/40 bg-rose-500/20 px-4 py-2 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-500/30"
         >
           Retry
         </motion.button>
@@ -224,21 +229,21 @@ export function EmptyState({ icon, title, sub }: { icon?: React.ReactNode; title
       className="flex flex-col items-center justify-center p-12 text-center"
     >
       {icon && (
-        <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-navy-800/60 text-slate-600">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-800 bg-slate-900/60 text-slate-500">
           {icon}
         </div>
       )}
-      <p className="text-sm font-medium text-slate-400">{title}</p>
-      {sub && <p className="mt-1.5 max-w-xs text-xs text-slate-500 leading-relaxed">{sub}</p>}
+      <p className="text-sm font-semibold text-slate-300">{title}</p>
+      {sub && <p className="mt-2 max-w-xs text-xs text-slate-500 leading-relaxed">{sub}</p>}
     </motion.div>
   )
 }
 
 /* ─── Button ─── */
 const btnStyles = {
-  primary: 'bg-accent/15 text-accent border-accent/30 hover:bg-accent/25 hover:border-accent/50 hover:shadow-glow',
-  ghost: 'border-navy-600/50 text-slate-300 hover:bg-navy-800/60 hover:border-navy-500/50',
-  danger: 'bg-red-500/15 text-red-300 border-red-500/30 hover:bg-red-500/25 hover:border-red-500/50',
+  primary: 'bg-gradient-to-r from-sky-500 to-teal-400 text-slate-950 font-bold shadow-lg shadow-sky-500/20 hover:shadow-sky-500/30 border border-sky-400/30',
+  ghost: 'border border-slate-800 bg-slate-900/60 text-slate-300 hover:bg-slate-800/80 hover:text-white hover:border-slate-700',
+  danger: 'bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30',
 }
 
 export function Btn({ variant = 'primary', className = '', disabled, onClick, type = 'button', title, children, id, name, value, form, style }: {
@@ -260,7 +265,7 @@ export function Btn({ variant = 'primary', className = '', disabled, onClick, ty
       value={value}
       form={form}
       style={style}
-      className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-all duration-200 disabled:opacity-40 disabled:pointer-events-none ${btnStyles[variant]} ${className}`}
+      className={`rounded-xl px-4 py-2 text-xs transition-all duration-200 disabled:opacity-40 disabled:pointer-events-none ${btnStyles[variant]} ${className}`}
     >
       {children}
     </motion.button>
@@ -285,10 +290,10 @@ export function GuardedBtn({ allowed, reason, variant = 'primary', className = '
   }
   return (
     <span className="group relative inline-block">
-      <span aria-disabled className={`cursor-not-allowed rounded-lg border px-3 py-1.5 text-xs font-medium opacity-40 ${btnStyles[variant]} ${className}`}>
+      <span aria-disabled className={`cursor-not-allowed rounded-xl px-4 py-2 text-xs opacity-40 ${btnStyles[variant]} ${className}`}>
         {children}
       </span>
-      <span role="tooltip" className="pointer-events-none invisible absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-amber-400/30 bg-navy-800 px-3 py-1.5 font-mono text-[10px] text-amber-200 opacity-0 shadow-lg transition-all group-hover:visible group-hover:opacity-100">
+      <span role="tooltip" className="pointer-events-none invisible absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-xl border border-amber-500/30 bg-slate-900 px-3 py-1.5 font-mono text-[10px] text-amber-300 opacity-0 shadow-2xl transition-all group-hover:visible group-hover:opacity-100">
         🔒 {reason || "Your role doesn't permit this action"}
       </span>
     </span>

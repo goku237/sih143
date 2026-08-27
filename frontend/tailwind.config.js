@@ -5,41 +5,40 @@ export default {
     extend: {
       colors: {
         navy: {
-          950: '#050a13',
-          900: '#0a1220',
-          800: '#0f1a2e',
-          700: '#16243d',
-          600: '#1e3050',
-          500: '#2a4066',
+          950: '#080c14',
+          900: '#0f172a',
+          800: '#1e293b',
+          700: '#334155',
+          600: '#475569',
+          500: '#64748b',
         },
         accent: {
           DEFAULT: '#38bdf8',
           light: '#7dd3fc',
           dark: '#0ea5e9',
-          glow: 'rgba(56, 189, 248, 0.15)',
+          glow: 'rgba(56, 189, 248, 0.2)',
         },
         teal: {
           DEFAULT: '#2dd4bf',
           light: '#5eead4',
           dark: '#14b8a6',
-          glow: 'rgba(45, 212, 191, 0.15)',
+          glow: 'rgba(45, 212, 191, 0.2)',
         },
         violet: {
-          glow: 'rgba(139, 92, 246, 0.15)',
+          DEFAULT: '#8b5cf6',
+          light: '#a78bfa',
+          glow: 'rgba(139, 92, 246, 0.2)',
         },
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui'],
         mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
       },
-      backdropBlur: {
-        xs: '2px',
-      },
       boxShadow: {
-        glow: '0 0 20px rgba(56, 189, 248, 0.1)',
-        'glow-teal': '0 0 20px rgba(45, 212, 191, 0.1)',
-        'glow-lg': '0 0 40px rgba(56, 189, 248, 0.15)',
-        glass: '0 8px 32px 0 rgba(0, 0, 0, 0.36)',
+        glow: '0 0 25px -5px rgba(56, 189, 248, 0.25)',
+        'glow-teal': '0 0 25px -5px rgba(45, 212, 191, 0.25)',
+        'glow-violet': '0 0 25px -5px rgba(139, 92, 246, 0.25)',
+        glass: '0 20px 40px -15px rgba(0, 0, 0, 0.5)',
       },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-out forwards',
